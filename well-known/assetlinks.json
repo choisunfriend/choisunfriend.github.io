@@ -4,7 +4,7 @@
     "target": {
       "namespace": "android_app",
       "package_name": "com.ylcompany.stylepeek",
-      "sha256_cert_fingerprints": ["SHA256_FINGERPRINT_HERE"]
+      "sha256_cert_fingerprints": ["C1:B3:FE:EE:AD:2F:6A:70:18:36:7A:D2:68:99:E6:3B:9D:59:CA:19:3C:64:A7:8E:B2:1F:5D:35:88:47:21:6E"]
     }
   }
 ]
