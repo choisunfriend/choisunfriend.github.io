@@ -1,1 +1,78 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Today's Stylepeek — 추천 스타일 보기</title>
+<!--
+  (2026-12-05) AI 에이전트 링크 열기 페이지 — https://choisunfriend.github.io/open/?tryon=…&outfits=…&hair=…
+  · 앱 링크가 확인된 폰에서는 OS 가 이 주소를 바로 앱으로 넘겨서, 이 페이지는 보이지 않습니다.
+  · 인앱 브라우저(카톡·claude.ai·피클 등)처럼 앱 링크가 안 먹는 곳에서는 이 페이지가 열리고 「앱에서 보기」로 앱을 엽니다.
+      Android: intent:// (앱이 없으면 FALLBACK 으로)   iOS: com.ylcompany.stylepeek://open?…
+  · 앱은 stylepeek-ios 의 native-agent-link.js 가 받아 앱 안 index.html?from=agent&… 로 엽니다.
+  · 개발용: 주소 끝에 &web=1 → 웹 버전(haircut-helper-app)으로 엶
+-->
+<style>
+  :root { color-scheme: light; }
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+         background: #f4efe6; color: #2a2420; font: 15px/1.55 system-ui, -apple-system, "Apple SD Gothic Neo", sans-serif; }
+  .card { max-width: 360px; width: calc(100% - 40px); text-align: center; padding: 28px 22px; }
+  h1 { font-size: 20px; margin: 0 0 8px; }
+  p { margin: 0 0 22px; opacity: .8; }
+  .btn { display: block; padding: 15px; border-radius: 14px; background: #2f2a26; color: #fff; text-decoration: none; font-weight: 700; font-size: 16px; }
+  .sub { display: block; margin-top: 14px; font-size: 13px; color: #8a6a4a; }
+  .hide { display: none; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>추천받은 스타일이 준비됐어요</h1>
+  <p>Today's Stylepeek 앱에서 내 얼굴에 헤어와 옷을 입혀 3D로 볼 수 있어요.</p>
+  <a id="open" class="btn" href="#">앱에서 보기</a>
+  <a id="store" class="sub hide" href="#">앱이 없다면 — 설치하기</a>
+  <a id="web" class="sub hide" href="#">웹으로 보기(개발용)</a>
+</div>
+<script>
+(function () {
+  var PKG = 'com.ylcompany.stylepeek';
+  var HOST_PATH = 'choisunfriend.github.io/open/';
+  var WEB_APP = 'https://choisunfriend.github.io/haircut-helper-app/';
+  // 스토어 주소가 나오면 채우기 (비어 있으면 「설치하기」를 숨김)
+  var PLAY_URL = '';   // 예: https://play.google.com/store/apps/details?id=com.ylcompany.stylepeek
+  var IOS_URL = '';    // 예: https://apps.apple.com/kr/app/id0000000000
 
+  var src = new URLSearchParams(location.search), q = new URLSearchParams();
+  ['tryon', 'outfits', 'hair', 'product', 'salon', 'style'].forEach(function (k) {
+    var v = src.get(k);
+    if (v && /^[A-Za-z0-9_,-]{1,300}$/.test(v)) q.set(k, v);
+  });
+  var qs = q.toString();
+  var ua = navigator.userAgent || '';
+  var android = /Android/i.test(ua), ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && 'ontouchend' in document);
+  var openBtn = document.getElementById('open');
+
+  if (src.get('web') === '1') { location.replace(WEB_APP + '?from=agent' + (qs ? '&' + qs : '')); return; }
+
+  var appUrl;
+  if (android) {
+    // 앱이 있으면 앱으로 · 없으면 스토어(없으면 이 페이지 그대로)
+    appUrl = 'intent://' + HOST_PATH + (qs ? '?' + qs : '') + '#Intent;scheme=https;package=' + PKG + ';'
+      + (PLAY_URL ? 'S.browser_fallback_url=' + encodeURIComponent(PLAY_URL) + ';' : '') + 'end';
+  } else {
+    appUrl = PKG + '://open' + (qs ? '?' + qs : '');
+  }
+  openBtn.href = appUrl;
+
+  var store = android ? PLAY_URL : ios ? IOS_URL : '';
+  if (store) { var s = document.getElementById('store'); s.href = store; s.classList.remove('hide'); }
+  if (/[?&]dev\b/.test(location.search)) {
+    var w = document.getElementById('web'); w.href = WEB_APP + '?from=agent' + (qs ? '&' + qs : ''); w.classList.remove('hide');
+  }
+
+  // 한 번은 자동으로 시도 (막는 브라우저도 있어서 버튼은 그대로 둠)
+  if (android || ios) setTimeout(function () { location.href = appUrl; }, 300);
+})();
+</script>
+</body>
+</html>
