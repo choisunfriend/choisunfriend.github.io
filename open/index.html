@@ -22,6 +22,9 @@
   p { margin: 0 0 22px; opacity: .8; }
   .btn { display: block; padding: 15px; border-radius: 14px; background: #2f2a26; color: #fff; text-decoration: none; font-weight: 700; font-size: 16px; }
   .sub { display: block; margin-top: 14px; font-size: 13px; color: #8a6a4a; }
+  .btn.alt { margin-top: 12px; background: #fff; color: #2f2a26; border: 1.5px solid #2f2a26; }
+  .note { margin: 22px 0 0; font-size: 14px; opacity: .75; }
+  #install .note { margin-bottom: 0; }
   .hide { display: none; }
 </style>
 </head>
@@ -30,7 +33,12 @@
   <h1>추천받은 스타일이 준비됐어요</h1>
   <p>Today's Stylepeek 앱에서 내 얼굴에 헤어와 옷을 입혀 3D로 볼 수 있어요.</p>
   <a id="open" class="btn" href="#">앱에서 보기</a>
-  <a id="store" class="sub hide" href="#">앱이 없다면 — 설치하기</a>
+  <div id="install" class="hide">
+    <p class="note">앱이 없다면 먼저 설치해 주세요. · Don't have the app yet?</p>
+    <a id="store" class="btn alt" href="#">앱 설치하기 · Install</a>
+    <a id="howto" class="sub" href="#">설치 방법 보기 · How to install</a>
+  </div>
+  <p id="iosnote" class="note hide">iPhone 앱은 App Store 출시 준비 중이에요. · The iPhone app is coming soon.</p>
   <a id="web" class="sub hide" href="#">웹으로 보기(개발용)</a>
 </div>
 <script>
@@ -38,9 +46,12 @@
   var PKG = 'com.ylcompany.stylepeek';
   var HOST_PATH = 'choisunfriend.github.io/open/';
   var WEB_APP = 'https://choisunfriend.github.io/haircut-helper-app/';
-  // 스토어 주소가 나오면 채우기 (비어 있으면 「설치하기」를 숨김)
+  // 앱이 없을 때 설치할 곳 — Play 스토어·App Store 출시 전에는 APK(Android)·준비 중 안내(iPhone)
+  //   스토어 주소가 나오면 PLAY_URL·IOS_URL 만 채우면 됨 (PLAY_URL 이 있으면 APK 대신 스토어로)
   var PLAY_URL = '';   // 예: https://play.google.com/store/apps/details?id=com.ylcompany.stylepeek
   var IOS_URL = '';    // 예: https://apps.apple.com/kr/app/id0000000000
+  var APK_URL = 'https://github.com/choisunfriend/stylepeek-support/releases/latest/download/stylepeek.apk';
+  var APK_HOWTO = 'https://choisunfriend.github.io/stylepeek-support/ko#download';
 
   var src = new URLSearchParams(location.search), q = new URLSearchParams();
   ['tryon', 'outfits', 'hair', 'product', 'salon', 'style'].forEach(function (k) {
@@ -54,18 +65,31 @@
 
   if (src.get('web') === '1') { location.replace(WEB_APP + '?from=agent' + (qs ? '&' + qs : '')); return; }
 
+  var androidInstall = PLAY_URL || APK_HOWTO;   // 앱이 없을 때 intent 가 넘겨 줄 곳 (설치 방법이 있는 페이지)
   var appUrl;
   if (android) {
-    // 앱이 있으면 앱으로 · 없으면 스토어(없으면 이 페이지 그대로)
+    // 앱이 있으면 앱으로 · 없으면 설치 안내로
     appUrl = 'intent://' + HOST_PATH + (qs ? '?' + qs : '') + '#Intent;scheme=https;package=' + PKG + ';'
-      + (PLAY_URL ? 'S.browser_fallback_url=' + encodeURIComponent(PLAY_URL) + ';' : '') + 'end';
+      + 'S.browser_fallback_url=' + encodeURIComponent(androidInstall) + ';end';
   } else {
     appUrl = PKG + '://open' + (qs ? '?' + qs : '');
   }
   openBtn.href = appUrl;
 
-  var store = android ? PLAY_URL : ios ? IOS_URL : '';
-  if (store) { var s = document.getElementById('store'); s.href = store; s.classList.remove('hide'); }
+  if (android) {
+    document.getElementById('store').href = PLAY_URL || APK_URL;
+    var how = document.getElementById('howto');
+    if (PLAY_URL) how.classList.add('hide'); else how.href = APK_HOWTO;
+    document.getElementById('install').classList.remove('hide');
+  } else if (ios) {
+    if (IOS_URL) {
+      document.getElementById('store').href = IOS_URL;
+      document.getElementById('howto').classList.add('hide');
+      document.getElementById('install').classList.remove('hide');
+    } else {
+      document.getElementById('iosnote').classList.remove('hide');
+    }
+  }
   if (/[?&]dev\b/.test(location.search)) {
     var w = document.getElementById('web'); w.href = WEB_APP + '?from=agent' + (qs ? '&' + qs : ''); w.classList.remove('hide');
   }
