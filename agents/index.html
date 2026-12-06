@@ -1,1 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Today's Stylepeek connector for AI agents</title>
+<meta name="description" content="Connect Claude and other AI agents to Today's Stylepeek: search outfits and salon hairstyles, then let customers try them on in 3D with their own face.">
+<style>
+  :root { color-scheme: light; --ink: #2a2420; --quiet: #6b5f55; --line: #e4dccf; --bg: #f8f4ed; --accent: #8a5a2e; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 system-ui, -apple-system, "Apple SD Gothic Neo", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 22px 64px; }
+  h1 { font-size: 28px; line-height: 1.25; margin: 0 0 8px; }
+  h2 { font-size: 20px; margin: 40px 0 10px; padding-top: 8px; border-top: 1px solid var(--line); }
+  h3 { font-size: 16px; margin: 22px 0 6px; }
+  p, li { color: var(--ink); }
+  .lead { color: var(--quiet); font-size: 17px; margin: 0 0 18px; }
+  code { font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; background: #efe8dc; padding: 1px 5px; border-radius: 5px; }
+  pre { background: #2f2a26; color: #f3eadf; padding: 14px 16px; border-radius: 10px; overflow-x: auto; }
+  pre code { background: none; padding: 0; color: inherit; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; margin: 8px 0; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  th { color: var(--quiet); font-weight: 600; }
+  a { color: var(--accent); }
+  nav { font-size: 14px; color: var(--quiet); margin-bottom: 28px; }
+  .ko { margin-top: 56px; }
+</style>
+</head>
+<body>
+<main>
+<nav><a href="#en">English</a> · <a href="#ko">한국어</a></nav>
 
+<section id="en">
+<h1>Today's Stylepeek connector for AI agents</h1>
+<p class="lead">Let Claude (or any MCP-capable agent) find outfits from the Today's Stylepeek mall and hairstyles from salons on our map, then send the customer a link that opens the Today's Stylepeek app and puts the picks on their own face in 3D.</p>
+
+<h2>Connect</h2>
+<table>
+  <tr><th>Server URL</th><td><code>https://tryon-marketplace-web.choisunfriend.workers.dev/api/agent/mcp</code></td></tr>
+  <tr><th>Transport</th><td>MCP Streamable HTTP (JSON responses, stateless)</td></tr>
+  <tr><th>Authentication</th><td>None. The connector only reads public catalog data. Partners can also send a partner key (<code>Authorization: Bearer spk_…</code>) for usage reports and separate limits.</td></tr>
+  <tr><th>Limits</th><td>60 requests per minute per IP address; a daily cap on try-ons created without a key</td></tr>
+</table>
+<h3>In Claude</h3>
+<ol>
+  <li>Open <b>Customize → Connectors</b> and choose <b>Add custom connector</b> (or find <b>Today's Stylepeek</b> in the Connectors Directory once listed).</li>
+  <li>Enter the server URL above. Leave authentication empty.</li>
+  <li>Turn the connector on in a conversation.</li>
+</ol>
+
+<h2>Tools</h2>
+<table>
+  <tr><th>Tool</th><th>What it does</th><th>Type</th></tr>
+  <tr><td><code>search_outfits</code></td><td>Search clothing in the mall by keywords and gender. Returns name, brand, price, image and a buy link.</td><td>Read</td></tr>
+  <tr><td><code>search_hair_styles</code></td><td>Search salon hairstyles by style, salon or area, optionally near a point. Returns name, price, duration, salon, distance and a booking link.</td><td>Read</td></tr>
+  <tr><td><code>create_tryon</code></td><td>Create a try-on from up to 3 outfits and 3 hairstyles. Returns cards to show the customer and a link that opens the 3D try-on in the app.</td><td>Write (creates a try-on record, kept 7 days)</td></tr>
+  <tr><td><code>get_tryon</code></td><td>Get a try-on created earlier by its ID.</td><td>Read</td></tr>
+</table>
+
+<h2>Example prompts</h2>
+<ul>
+  <li>"Find a casual men's shirt and a short layered cut near Seongsu, and make a try-on link for me."</li>
+  <li>"Show me three women's hairstyles under 50,000 won and let me try the first one on."</li>
+  <li>"I like the linen shirt — create a try-on with the fade pompadour too."</li>
+</ul>
+
+<h2>What the customer sees</h2>
+<p>The agent shows each pick as a card (image, price, a Buy or Book button) and a "Try it on in 3D" link. The link opens the Today's Stylepeek app: it uses the customer's saved photos, or asks for one photo, then shows the hairstyle and outfit on their own face in 3D with Buy and Book buttons. If the app isn't installed, the link page offers to install it.</p>
+<h3>Getting the app</h3>
+<p>Android: <a href="https://github.com/choisunfriend/stylepeek-support/releases/latest/download/stylepeek.apk">download the APK</a> (<a href="https://choisunfriend.github.io/stylepeek-support/#download">how to install</a>) — Google Play release coming. iPhone: App Store release coming.</p>
+
+<h2>Privacy</h2>
+<p>Photos and 3D models are made only on the customer's device and never pass through this connector. The connector receives search words, filters, picked IDs and an optional reference value; try-on records are deleted after 7 days. See section 3-2 of the <a href="https://choisunfriend.github.io/haircut-helper-app/privacy.html#ai-agents-en">privacy policy</a>.</p>
+
+<h2>Support</h2>
+<p>YL Company · <a href="mailto:choisunfriend@gmail.com">choisunfriend@gmail.com</a></p>
+</section>
+
+<section id="ko" class="ko">
+<h1>Today's Stylepeek AI 에이전트 커넥터</h1>
+<p class="lead">Claude 등 MCP를 쓰는 에이전트가 Today's Stylepeek 몰의 옷과 지도 속 미용실의 헤어스타일을 찾고, 고객에게 앱을 여는 링크를 보내 고객 얼굴에 3D로 입혀 보게 합니다.</p>
+
+<h2>연결</h2>
+<table>
+  <tr><th>서버 주소</th><td><code>https://tryon-marketplace-web.choisunfriend.workers.dev/api/agent/mcp</code></td></tr>
+  <tr><th>인증</th><td>없음 (공개 상품 정보만 읽음). 제휴 파트너는 파트너 키(<code>Authorization: Bearer spk_…</code>)로 사용량과 별도 한도를 받을 수 있습니다.</td></tr>
+  <tr><th>한도</th><td>IP당 1분 60회, 키 없이 만드는 입어 보기는 하루 상한</td></tr>
+</table>
+<h3>Claude에서</h3>
+<ol>
+  <li><b>Customize → Connectors</b>에서 <b>Add custom connector</b>를 누릅니다(디렉토리 등록 후에는 <b>Today's Stylepeek</b>을 찾아 연결).</li>
+  <li>위 서버 주소를 넣고 인증은 비워 둡니다.</li>
+  <li>대화에서 커넥터를 켭니다.</li>
+</ol>
+
+<h2>도구</h2>
+<ul>
+  <li><code>search_outfits</code> — 몰의 옷 검색 (읽기)</li>
+  <li><code>search_hair_styles</code> — 미용실 헤어스타일 검색, 위치 기준 가능 (읽기)</li>
+  <li><code>create_tryon</code> — 고른 옷·헤어로 입어 보기 링크 생성, 7일 보관 (쓰기)</li>
+  <li><code>get_tryon</code> — 만든 입어 보기 다시 받기 (읽기)</li>
+</ul>
+
+<h2>앱 받기</h2>
+<p>Android: <a href="https://github.com/choisunfriend/stylepeek-support/releases/latest/download/stylepeek.apk">APK 다운로드</a> (<a href="https://choisunfriend.github.io/stylepeek-support/ko#download">설치 방법</a>) · iPhone: App Store 출시 준비 중</p>
+
+<h2>개인정보</h2>
+<p>사진과 3D는 고객 기기 안에서만 만들어지며 이 커넥터를 거치지 않습니다. 자세한 내용은 <a href="https://choisunfriend.github.io/haircut-helper-app/privacy.html#ai-agents">개인정보처리방침 3-2항</a>을 보세요.</p>
+
+<h2>문의</h2>
+<p>YL Company · <a href="mailto:choisunfriend@gmail.com">choisunfriend@gmail.com</a></p>
+</section>
+</main>
+</body>
+</html>
